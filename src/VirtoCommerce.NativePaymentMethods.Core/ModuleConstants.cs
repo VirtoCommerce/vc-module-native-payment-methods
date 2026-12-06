@@ -54,7 +54,7 @@ namespace VirtoCommerce.NativePaymentMethods.Core
                     DefaultValue = false,
                 };
 
-                public static IEnumerable<SettingDescriptor> AllSettings
+                public static IEnumerable<SettingDescriptor> StoreSettings
                 {
                     get
                     {
