@@ -13,6 +13,8 @@ namespace VirtoCommerce.NativePaymentMethods.Data.Validation
 {
     public class NativePaymentMethodValidator : AbstractValidator<NativePaymentMethod>
     {
+        public const string NewMethodRuleSet = "NewMethod";
+
         private readonly string _codeValidationMessage = "Code {0} can contain only Latin letters, digits, underscores ('_').";
         private readonly string _codeInUseValidationMessage = "Code {0} is already used by another payment method.";
         private readonly int _maxLength = 128;
@@ -24,9 +26,15 @@ namespace VirtoCommerce.NativePaymentMethods.Data.Validation
             .WithMessage(x => $"Code is null or empty")
             .MaximumLength(_maxLength)
             .Matches(@"^([_|0-9A-Za-z]+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase)
-            .WithMessage(method => string.Format(_codeValidationMessage, method.Code))
-            .Must(code => !IsUsedByAnotherPaymentMethod(code))
-            .WithMessage(method => string.Format(_codeInUseValidationMessage, method.Code));
+            .WithMessage(method => string.Format(_codeValidationMessage, method.Code));
+
+            // The code of an existing method is not changed on update, so only a new method's code is checked
+            RuleSet(NewMethodRuleSet, () =>
+            {
+                RuleFor(method => method.Code)
+                .Must(code => !IsUsedByAnotherPaymentMethod(code))
+                .WithMessage(method => string.Format(_codeInUseValidationMessage, method.Code));
+            });
         }
 
         /// <summary>

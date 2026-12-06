@@ -63,7 +63,8 @@ angular.module('NativePaymentMethods')
                     id: 'payment-method-details',
                     controller: 'NativePaymentMethods.methodDetailsController',
                     template: 'Modules/$(VirtoCommerce.NativePaymentMethods)/Scripts/blades/method-details.tpl.html',
-                    currentEntityId: itemId
+                    currentEntityId: itemId,
+                    updatePermission: itemId ? 'NativePaymentMethods:update' : 'NativePaymentMethods:create'
                 };
 
                 bladeNavigationService.showBlade(detailsBlade);

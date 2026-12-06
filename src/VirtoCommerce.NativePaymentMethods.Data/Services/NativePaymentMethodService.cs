@@ -8,6 +8,7 @@ using VirtoCommerce.NativePaymentMethods.Core.Models;
 using VirtoCommerce.NativePaymentMethods.Core.Services;
 using VirtoCommerce.NativePaymentMethods.Data.Models;
 using VirtoCommerce.NativePaymentMethods.Data.Repositories;
+using VirtoCommerce.NativePaymentMethods.Data.Validation;
 using VirtoCommerce.Platform.Core.Caching;
 using VirtoCommerce.Platform.Core.Common;
 using VirtoCommerce.Platform.Core.Events;
@@ -37,13 +38,40 @@ namespace VirtoCommerce.NativePaymentMethods.Data.Services
             return ((INativePaymentMethodsRepository)repository).GetPaymentMethodsByIdsAsync(ids);
         }
 
-        protected override Task BeforeSaveChanges(IList<NativePaymentMethod> models)
+        protected override async Task BeforeSaveChanges(IList<NativePaymentMethod> models)
         {
+            var existingIds = await GetExistingIdsAsync(models);
+
             foreach (var method in models)
             {
-                _nativePaymentMethodValidator.ValidateAndThrow(method);
+                await _nativePaymentMethodValidator.ValidateAsync(method, options =>
+                {
+                    options.IncludeRulesNotInRuleSet();
+
+                    if (!existingIds.Contains(method.Id))
+                    {
+                        options.IncludeRuleSets(NativePaymentMethodValidator.NewMethodRuleSet);
+                    }
+
+                    options.ThrowOnFailures();
+                });
             }
-            return base.BeforeSaveChanges(models);
+
+            await base.BeforeSaveChanges(models);
+        }
+
+        protected virtual async Task<ISet<string>> GetExistingIdsAsync(IList<NativePaymentMethod> models)
+        {
+            var ids = models.Where(x => !string.IsNullOrEmpty(x.Id)).Select(x => x.Id).ToList();
+
+            if (ids.Count == 0)
+            {
+                return new HashSet<string>();
+            }
+
+            var existingMethods = await GetAsync(ids, responseGroup: null, clone: false);
+
+            return existingMethods.Select(x => x.Id).ToHashSet();
         }
 
         protected override async Task AfterSaveChangesAsync(IList<NativePaymentMethod> models, IList<GenericChangedEntry<NativePaymentMethod>> changedEntries)

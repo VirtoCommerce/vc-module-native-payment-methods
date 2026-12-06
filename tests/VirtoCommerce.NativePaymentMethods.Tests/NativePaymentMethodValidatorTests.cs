@@ -3,6 +3,8 @@ using System.Collections.Specialized;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using FluentValidation;
+using FluentValidation.Internal;
 using Moq;
 using VirtoCommerce.NativePaymentMethods.Core.Models;
 using VirtoCommerce.NativePaymentMethods.Data.Services;
@@ -42,7 +44,7 @@ namespace VirtoCommerce.NativePaymentMethods.Tests
             var target = new NativePaymentMethodValidator();
 
             // Act
-            var result = target.Validate(new NativePaymentMethod { Code = code, Name = "Cash" });
+            var result = target.Validate(new NativePaymentMethod { Code = code, Name = "Cash" }, IncludeNewMethodRules);
 
             // Assert
             result.IsValid.Should().BeFalse();
@@ -56,7 +58,7 @@ namespace VirtoCommerce.NativePaymentMethods.Tests
             var target = new NativePaymentMethodValidator();
 
             // Act
-            var result = target.Validate(new NativePaymentMethod { Code = "ValidatorTestUnusedCode", Name = "Cash" });
+            var result = target.Validate(new NativePaymentMethod { Code = "ValidatorTestUnusedCode", Name = "Cash" }, IncludeNewMethodRules);
 
             // Assert
             result.IsValid.Should().BeTrue();
@@ -78,7 +80,7 @@ namespace VirtoCommerce.NativePaymentMethods.Tests
             try
             {
                 // Act
-                var result = target.Validate(method);
+                var result = target.Validate(method, IncludeNewMethodRules);
 
                 // Assert
                 result.IsValid.Should().BeTrue();
@@ -87,6 +89,24 @@ namespace VirtoCommerce.NativePaymentMethods.Tests
             {
                 AbstractTypeFactory<PaymentMethod>.RemoveType($"DynamicPaymentMethod_{method.Code}");
             }
+        }
+
+        [Fact]
+        public void Validate_CodeOfAnotherPaymentMethodWithoutNewMethodRules_IsValid()
+        {
+            // Arrange
+            var target = new NativePaymentMethodValidator();
+
+            // Act
+            var result = target.Validate(new NativePaymentMethod { Code = GatewayCode, Name = "Cash" });
+
+            // Assert
+            result.IsValid.Should().BeTrue();
+        }
+
+        private static void IncludeNewMethodRules(ValidationStrategy<NativePaymentMethod> options)
+        {
+            options.IncludeRulesNotInRuleSet().IncludeRuleSets(NativePaymentMethodValidator.NewMethodRuleSet);
         }
 
         public class ValidatorTestGatewayPaymentMethod : PaymentMethod
