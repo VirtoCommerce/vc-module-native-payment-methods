@@ -21,12 +21,16 @@ namespace VirtoCommerce.NativePaymentMethods.Web.Controllers.Api
 
         private readonly INativePaymentMethodSearchService _searchService;
 
+        private readonly IAuthorizationService _authorizationService;
+
         public NativePaymentMethodsController(
             INativePaymentMethodService paymentMethodService,
-            INativePaymentMethodSearchService searchService)
+            INativePaymentMethodSearchService searchService,
+            IAuthorizationService authorizationService)
         {
             _paymentMethodService = paymentMethodService;
             _searchService = searchService;
+            _authorizationService = authorizationService;
         }
 
         [HttpGet]
@@ -55,6 +59,12 @@ namespace VirtoCommerce.NativePaymentMethods.Web.Controllers.Api
         [Authorize(ModuleConstants.Security.Permissions.Create)]
         public async Task<ActionResult> AddOrUpdate([FromBody] NativePaymentMethod paymentMethod)
         {
+            // An existing method is updated by the same endpoint, so it needs the update permission too
+            if (await IsExistingMethod(paymentMethod) && !await HasPermission(ModuleConstants.Security.Permissions.Update))
+            {
+                return Forbid();
+            }
+
             try
             {
                 await _paymentMethodService.SaveChangesAsync(new[] { paymentMethod });
@@ -75,6 +85,18 @@ namespace VirtoCommerce.NativePaymentMethods.Web.Controllers.Api
             await _paymentMethodService.DeleteAsync(ids);
 
             return Ok();
+        }
+
+        private async Task<bool> IsExistingMethod(NativePaymentMethod paymentMethod)
+        {
+            return !string.IsNullOrEmpty(paymentMethod?.Id) &&
+                await _paymentMethodService.GetNoCloneAsync(paymentMethod.Id) != null;
+        }
+
+        private async Task<bool> HasPermission(string permission)
+        {
+            var result = await _authorizationService.AuthorizeAsync(User, permission);
+            return result.Succeeded;
         }
 
         private static dynamic GetErrorMessage(ValidationException ex)

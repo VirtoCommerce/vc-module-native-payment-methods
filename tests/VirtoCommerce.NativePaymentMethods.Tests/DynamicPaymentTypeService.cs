@@ -15,6 +15,7 @@ using Xunit;
 
 namespace VirtoCommerce.NativePaymentMethods.Tests
 {
+    [Collection(PaymentMethodTypesCollection.Name)]
     public class DynamicPaymentTypeServiceTests
     {
         private readonly Fixture _fixture = new Fixture();
