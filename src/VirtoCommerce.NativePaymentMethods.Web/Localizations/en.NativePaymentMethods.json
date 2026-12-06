@@ -46,6 +46,10 @@
         "DefaultSetting": {
           "title": "Default setting",
           "description": "Default settings for non-integrative payment method"
+        },
+        "MarkPaidOnAuthorization": {
+          "title": "Mark payment as paid on payment authorization",
+          "description": "When on, payment authorization from the storefront or a payment callback marks the payment of this method as paid. When off (default), the payment stays as it is until it is confirmed in the back office."
         }
       }
     }

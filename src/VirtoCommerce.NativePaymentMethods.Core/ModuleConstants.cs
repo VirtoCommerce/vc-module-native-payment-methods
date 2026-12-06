@@ -41,6 +41,28 @@ namespace VirtoCommerce.NativePaymentMethods.Core
                 }
             }
 
+            /// <summary>
+            /// Settings of each native payment method in a store (registered for the dynamic payment method types only)
+            /// </summary>
+            public static class StorePaymentMethod
+            {
+                public static SettingDescriptor MarkPaidOnAuthorization { get; } = new SettingDescriptor
+                {
+                    Name = "NativePaymentMethods.MarkPaidOnAuthorization",
+                    GroupName = "NativePaymentMethods|General",
+                    ValueType = SettingValueType.Boolean,
+                    DefaultValue = false,
+                };
+
+                public static IEnumerable<SettingDescriptor> AllSettings
+                {
+                    get
+                    {
+                        yield return MarkPaidOnAuthorization;
+                    }
+                }
+            }
+
             public static IEnumerable<SettingDescriptor> AllSettings
             {
                 get

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using AutoFixture;
 using FluentAssertions;
 using Moq;
+using VirtoCommerce.NativePaymentMethods.Core;
 using VirtoCommerce.NativePaymentMethods.Core.Models;
 using VirtoCommerce.NativePaymentMethods.Data.Services;
 using VirtoCommerce.PaymentModule.Core.Model;
@@ -69,6 +70,24 @@ namespace VirtoCommerce.NativePaymentMethods.Tests
             Assert.Equal(paymentMethod.Name, nativePaymentMethod.Name);
             Assert.Equal(paymentMethod.LogoUrl, nativePaymentMethod.LogoUrl);
             Assert.Equal(paymentMethod.Description, nativePaymentMethod.Description);
+        }
+
+        [Fact]
+        public void InitDynamicPaymentMethods_Method_RegistersStorePaymentMethodSettingsForItsType()
+        {
+            // Arrange
+            var target = GerService();
+            var nativePaymentMethod = _fixture.Create<NativePaymentMethod>();
+
+            // Act
+            target.InitDynamicPaymentMethods([nativePaymentMethod]);
+
+            // Assert
+            _settingsMock.Verify(x => x.RegisterSettingsForType(
+                It.Is<IEnumerable<SettingDescriptor>>(settings => settings.Contains(ModuleConstants.Settings.StorePaymentMethod.MarkPaidOnAuthorization)),
+                $"DynamicPaymentMethod_{nativePaymentMethod.Code}"));
+
+            AbstractTypeFactory<PaymentMethod>.RemoveType($"DynamicPaymentMethod_{nativePaymentMethod.Code}");
         }
 
         private DynamicPaymentTypeService GerService()
