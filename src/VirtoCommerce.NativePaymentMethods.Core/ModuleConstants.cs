@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using VirtoCommerce.Platform.Core.Settings;
 
 namespace VirtoCommerce.NativePaymentMethods.Core
@@ -67,7 +68,8 @@ namespace VirtoCommerce.NativePaymentMethods.Core
             {
                 get
                 {
-                    return General.AllSettings;
+                    // The settings manager reads only registered settings: store settings of the method types are registered too
+                    return General.AllSettings.Concat(StorePaymentMethod.StoreSettings);
                 }
             }
         }
