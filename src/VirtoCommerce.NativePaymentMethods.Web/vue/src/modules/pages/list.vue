@@ -65,11 +65,9 @@
         always-visible
       >
         <template #body="{ data }">
-          <div class="dash-inline">
-            <VcStatus :variant="data.isEnabled ? 'success' : 'info'">
-              {{ $t(data.isEnabled ? "NATIVE_PAYMENT_METHODS.LIST.ENABLED" : "NATIVE_PAYMENT_METHODS.LIST.DISABLED") }}
-            </VcStatus>
-          </div>
+          <VcStatus :variant="data.isEnabled ? 'success' : 'info'">
+            {{ $t(data.isEnabled ? "NATIVE_PAYMENT_METHODS.LIST.ENABLED" : "NATIVE_PAYMENT_METHODS.LIST.DISABLED") }}
+          </VcStatus>
         </template>
       </VcColumn>
     </VcDataTable>
