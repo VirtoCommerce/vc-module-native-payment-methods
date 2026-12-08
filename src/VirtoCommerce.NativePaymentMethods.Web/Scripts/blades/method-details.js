@@ -13,16 +13,14 @@ angular.module('NativePaymentMethods')
                             blade.currentEntity = result;
                             blade.originalEntity = angular.copy(blade.currentEntity);
 
-                            // The name is a value of the title, never part of the translated text
-                            blade.title = 'NativePaymentMethods.blades.method-details.title';
-                            blade.titleValues = { name: result.name };
+                            // a stored name is shown as plain text (AdminAngularJs translates only translation keys)
+                            blade.title = result.name;
                         });
                 } else {
                     blade.currentEntity = { isEnabled: true }
                     blade.originalEntity = angular.copy(blade.currentEntity);
 
                     blade.title = "NativePaymentMethods.blades.method-details.labels.new-method";
-                    blade.titleValues = undefined;
                 }
 
                 blade.isLoading = false;
