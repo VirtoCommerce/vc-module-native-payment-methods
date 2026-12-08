@@ -9,6 +9,7 @@
         }
       },
       "method-details": {
+        "title": "{{name}}",
         "labels": {
           "new-method": "Nouvelle méthode de paiement",
           "name": "Nom",

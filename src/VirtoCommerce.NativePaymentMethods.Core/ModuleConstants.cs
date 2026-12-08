@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using VirtoCommerce.Platform.Core.Settings;
 
 namespace VirtoCommerce.NativePaymentMethods.Core
@@ -41,11 +42,34 @@ namespace VirtoCommerce.NativePaymentMethods.Core
                 }
             }
 
+            /// <summary>
+            /// Settings of each native payment method in a store (registered for the dynamic payment method types only)
+            /// </summary>
+            public static class StorePaymentMethod
+            {
+                public static SettingDescriptor MarkPaidOnAuthorization { get; } = new SettingDescriptor
+                {
+                    Name = "NativePaymentMethods.MarkPaidOnAuthorization",
+                    GroupName = "NativePaymentMethods|General",
+                    ValueType = SettingValueType.Boolean,
+                    DefaultValue = false,
+                };
+
+                public static IEnumerable<SettingDescriptor> StoreSettings
+                {
+                    get
+                    {
+                        yield return MarkPaidOnAuthorization;
+                    }
+                }
+            }
+
             public static IEnumerable<SettingDescriptor> AllSettings
             {
                 get
                 {
-                    return General.AllSettings;
+                    // The settings manager reads only registered settings: store settings of the method types are registered too
+                    return General.AllSettings.Concat(StorePaymentMethod.StoreSettings);
                 }
             }
         }

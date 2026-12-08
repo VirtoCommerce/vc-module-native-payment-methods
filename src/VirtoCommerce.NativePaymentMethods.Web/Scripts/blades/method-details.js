@@ -13,6 +13,7 @@ angular.module('NativePaymentMethods')
                             blade.currentEntity = result;
                             blade.originalEntity = angular.copy(blade.currentEntity);
 
+                            // a stored name is shown as plain text (AdminAngularJs translates only translation keys)
                             blade.title = result.name;
                         });
                 } else {

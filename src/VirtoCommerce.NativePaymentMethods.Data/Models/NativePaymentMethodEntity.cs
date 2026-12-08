@@ -72,7 +72,7 @@ namespace VirtoCommerce.NativePaymentMethods.Data.Models
                 throw new ArgumentNullException(nameof(target));
             }
 
-            target.Code = Code;
+            // Code is immutable: the dynamic payment method type and store payment methods are bound to it
             target.LogoUrl = LogoUrl;
             target.Description = Description;
             target.Name = Name;

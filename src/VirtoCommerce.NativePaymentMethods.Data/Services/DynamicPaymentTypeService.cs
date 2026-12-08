@@ -61,7 +61,7 @@ namespace VirtoCommerce.NativePaymentMethods.Data.Services
 
                 typeInfo.WithFactory(factory);
 
-                _settingsRegistrar.RegisterSettingsForType(ModuleConstants.Settings.General.AllSettings, typeName);
+                _settingsRegistrar.RegisterSettingsForType(ModuleConstants.Settings.General.AllSettings.Concat(ModuleConstants.Settings.StorePaymentMethod.StoreSettings), typeName);
             }
         }
 

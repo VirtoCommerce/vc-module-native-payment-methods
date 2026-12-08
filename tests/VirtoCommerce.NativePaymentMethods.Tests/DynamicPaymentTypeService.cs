@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using AutoFixture;
 using FluentAssertions;
 using Moq;
+using VirtoCommerce.NativePaymentMethods.Core;
 using VirtoCommerce.NativePaymentMethods.Core.Models;
 using VirtoCommerce.NativePaymentMethods.Data.Services;
 using VirtoCommerce.PaymentModule.Core.Model;
@@ -15,6 +16,7 @@ using Xunit;
 
 namespace VirtoCommerce.NativePaymentMethods.Tests
 {
+    [Collection(PaymentMethodTypesCollection.Name)]
     public class DynamicPaymentTypeServiceTests
     {
         private readonly Fixture _fixture = new Fixture();
@@ -68,6 +70,45 @@ namespace VirtoCommerce.NativePaymentMethods.Tests
             Assert.Equal(paymentMethod.Name, nativePaymentMethod.Name);
             Assert.Equal(paymentMethod.LogoUrl, nativePaymentMethod.LogoUrl);
             Assert.Equal(paymentMethod.Description, nativePaymentMethod.Description);
+        }
+
+        [Fact]
+        public void InitDynamicPaymentMethods_Method_RegistersStorePaymentMethodSettingsForItsType()
+        {
+            // Arrange
+            var target = GerService();
+            var nativePaymentMethod = _fixture.Create<NativePaymentMethod>();
+
+            // Act
+            target.InitDynamicPaymentMethods([nativePaymentMethod]);
+
+            // Assert
+            _settingsMock.Verify(x => x.RegisterSettingsForType(
+                It.Is<IEnumerable<SettingDescriptor>>(settings => settings.Contains(ModuleConstants.Settings.StorePaymentMethod.MarkPaidOnAuthorization)),
+                $"DynamicPaymentMethod_{nativePaymentMethod.Code}"));
+
+            AbstractTypeFactory<PaymentMethod>.RemoveType($"DynamicPaymentMethod_{nativePaymentMethod.Code}");
+        }
+
+        [Fact]
+        public void InitDynamicPaymentMethods_Method_EverySettingOfItsTypeIsRegisteredByTheModule()
+        {
+            // Arrange
+            var target = GerService();
+            var nativePaymentMethod = _fixture.Create<NativePaymentMethod>();
+            var typeSettings = new List<SettingDescriptor>();
+            _settingsMock
+                .Setup(x => x.RegisterSettingsForType(It.IsAny<IEnumerable<SettingDescriptor>>(), It.IsAny<string>()))
+                .Callback<IEnumerable<SettingDescriptor>, string>((settings, _) => typeSettings.AddRange(settings));
+
+            // Act
+            target.InitDynamicPaymentMethods([nativePaymentMethod]);
+
+            // Assert: the settings manager reads only settings that the module registered (Module.PostInitialize)
+            typeSettings.Should().NotBeEmpty();
+            ModuleConstants.Settings.AllSettings.Should().Contain(typeSettings);
+
+            AbstractTypeFactory<PaymentMethod>.RemoveType($"DynamicPaymentMethod_{nativePaymentMethod.Code}");
         }
 
         private DynamicPaymentTypeService GerService()

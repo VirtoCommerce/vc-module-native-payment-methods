@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using VirtoCommerce.PaymentModule.Core.Model;
 using VirtoCommerce.PaymentModule.Model.Requests;
+using VirtoCommerce.Platform.Core.Settings;
 
 namespace VirtoCommerce.NativePaymentMethods.Core.Models
 {
@@ -13,6 +14,8 @@ namespace VirtoCommerce.NativePaymentMethods.Core.Models
         {
 
         }
+
+        protected const string AuthorizationNotSupportedMessage = "The payment is confirmed by the store.";
 
         public bool IsEnabled { get; set; }
 
@@ -27,7 +30,11 @@ namespace VirtoCommerce.NativePaymentMethods.Core.Models
 
         public override Task<PostProcessPaymentRequestResult> PostProcessPaymentAsync(PostProcessPaymentRequest request, CancellationToken cancellationToken = default)
         {
-            return Task.FromResult(new PostProcessPaymentRequestResult { IsSuccess = true, NewPaymentStatus = PaymentStatus.Paid });
+            var result = MarkPaidOnAuthorization
+                ? new PostProcessPaymentRequestResult { IsSuccess = true, NewPaymentStatus = PaymentStatus.Paid }
+                : new PostProcessPaymentRequestResult { IsSuccess = false, ErrorMessage = AuthorizationNotSupportedMessage };
+
+            return Task.FromResult(result);
         }
 
         public override Task<VoidPaymentRequestResult> VoidProcessPaymentAsync(VoidPaymentRequest request, CancellationToken cancellationToken = default)
@@ -47,7 +54,18 @@ namespace VirtoCommerce.NativePaymentMethods.Core.Models
 
         public override Task<ValidatePostProcessRequestResult> ValidatePostProcessRequestAsync(NameValueCollection queryString, CancellationToken cancellationToken = default)
         {
-            return Task.FromResult(new ValidatePostProcessRequestResult { IsSuccess = true });
+            var result = MarkPaidOnAuthorization
+                ? new ValidatePostProcessRequestResult { IsSuccess = true }
+                : new ValidatePostProcessRequestResult { IsSuccess = false, ErrorMessage = AuthorizationNotSupportedMessage };
+
+            return Task.FromResult(result);
         }
+
+        /// <summary>
+        /// Whether payment authorization (post-processing) marks the payment as Paid. Off by default:
+        /// the payment is confirmed in the back office.
+        /// </summary>
+        protected virtual bool MarkPaidOnAuthorization =>
+            Settings?.GetValue<bool>(ModuleConstants.Settings.StorePaymentMethod.MarkPaidOnAuthorization) == true;
     }
 }

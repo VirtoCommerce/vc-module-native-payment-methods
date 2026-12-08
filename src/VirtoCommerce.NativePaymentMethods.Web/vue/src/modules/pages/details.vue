@@ -100,7 +100,7 @@ const codeError = computed(() => {
 
 const form = useBladeForm({
   data: item,
-  canSaveOverride: computed(() => !codeError.value && !!item.value.name && hasAccess("NativePaymentMethods:create")),
+  canSaveOverride: computed(() => !codeError.value && !!item.value.name && hasAccess(isNew.value ? "NativePaymentMethods:create" : "NativePaymentMethods:update")),
   closeConfirmMessage: computed(() => t("NATIVE_PAYMENT_METHODS.DETAILS.CLOSE_CONFIRM")),
 });
 
